@@ -1,0 +1,8 @@
+apiVersion: wheels/draft
+kind: VM
+metadata: {name: docker}
+spec:
+  title: Ubuntu 26.04 with Docker
+  from: {vm: ubuntu-26.04@v0.1.0}
+  build: {tool: ansible, file: ./playbook.yml}
+  size: 20Gi

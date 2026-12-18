@@ -1,0 +1,62 @@
+- name: Ubuntu with Docker
+  hosts: all
+  become: true
+  vars:
+    # The packages as Ubuntu had them at this moment, so that the recipe always gives the same.
+    snapshot: 20261215T000000Z
+    pin: /etc/apt/apt.conf.d/99-build-snapshot
+  tasks:
+    - name: Stop the daily updates, which would lock the packages
+      ansible.builtin.systemd_service:
+        name: "{{ item }}"
+        state: stopped
+      loop: [apt-daily.timer, apt-daily-upgrade.timer, apt-daily.service, apt-daily-upgrade.service]
+
+    - name: Install Docker
+      block:
+        - name: Pin the packages
+          ansible.builtin.copy:
+            dest: "{{ pin }}"
+            content: |
+              APT::Snapshot "{{ snapshot }}";
+            mode: "0644"
+        - name: Install the packages
+          ansible.builtin.apt:
+            name: [docker.io, docker-buildx, docker-compose-v2]
+            update_cache: true
+      always:
+        - name: Let a VM of this image get updates
+          ansible.builtin.file:
+            path: "{{ pin }}"
+            state: absent
+
+    - name: Start Docker with the VM
+      ansible.builtin.systemd_service:
+        name: docker
+        enabled: true
+        state: started
+
+    - name: Try it
+      ansible.builtin.command: "{{ item }}"
+      loop: [docker info, docker buildx version, docker compose version]
+      changed_when: false
+
+    # It has made itself an ID, which must differ per VM.
+    - name: Stop Docker
+      ansible.builtin.systemd_service:
+        name: "{{ item }}"
+        state: stopped
+      loop: [docker.socket, docker.service, containerd.service]
+    - name: Delete what it has written
+      ansible.builtin.file:
+        path: "{{ item }}"
+        state: absent
+      loop: [/var/lib/docker, /var/lib/containerd]
+
+    - name: Delete the downloaded packages
+      ansible.builtin.command: apt-get clean
+      changed_when: false
+    - name: Delete the lists of packages, which a VM gets itself
+      ansible.builtin.file:
+        path: /var/lib/apt/lists
+        state: absent
