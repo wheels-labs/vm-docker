@@ -3,7 +3,7 @@ kind: VM
 metadata: {name: docker}
 spec:
   title: Ubuntu 26.04 with Docker
-  from: {vm: ubuntu-26.04@v0.1.1}
+  from: {vm: wheels-labs/ubuntu-26.04:v0.1.2}
   build: {tool: ansible, file: ./playbook.yml}
   prebuilt: true
   size: 20Gi
