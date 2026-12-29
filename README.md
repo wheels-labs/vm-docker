@@ -7,9 +7,9 @@ Starting from `v0.0.2`, it is prebuilt and downloaded automatically from `ghcr.i
 when a spot needs it, without logging in. To build it yourself instead:
 
 ```bash
-wheels vm build wheels-labs/ubuntu-26.04:v0.1.3   # what it's built on
-wheels vm build wheels-labs/builder:v0.0.3        # what runs the playbook
-wheels vm build wheels-labs/docker:v0.0.3
+wheels vm build wheels-labs/ubuntu-26.04:v0.2.0   # what it's built on
+wheels vm build wheels-labs/builder:v0.0.5        # what runs the playbook
+wheels vm build wheels-labs/docker:v0.0.5
 ```
 
 In a VM of it, `sudo docker run hello-world` works.
